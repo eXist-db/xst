@@ -2,6 +2,7 @@ import { unzipSync, strFromU8 } from 'fflate'
 import { createExistClient } from '@existdb/node-exist/util/exist-client.js'
 import { getRestClient } from '@existdb/node-exist'
 import { readXquery } from './xq.js'
+import { getServerVersion } from './server-version.js'
 
 /**
  * @typedef {import('@existdb/node-exist').NodeExistXmlRpcClient} NodeExistXmlRpcClient
@@ -78,7 +79,7 @@ export async function getInstalledPackageMeta (db, nameOrAbbrev) {
  * @returns {Promise<{version: string, name: string}>} name and version if found (can contain more info)
  */
 export async function findCompatibleVersion (db, { nameOrAbbrev, version, verbose, registryUrl }) {
-  const processor = await db.server.version()
+  const processor = await getServerVersion(db)
   // TODO: first query for abbrev and get name from there. If there is no `@name`, requery with name.
   const baseParams = {
     processor,
