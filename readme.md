@@ -24,7 +24,7 @@ Built on top of [@existdb/node-exist](https://www.npmjs.com/package/@existdb/nod
 
 ## Installation
 
-Prerequisite: [Node.js](https://nodejs.org/) 20.19 or later (Node 22.11+ for the 22.x line)
+Prerequisite: [Node.js](https://nodejs.org/) 22.19 or later
 
 `npm install --global @existdb/xst`
 
