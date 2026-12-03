@@ -126,6 +126,9 @@ directories after their issue number to get stable ports. The ID `main` uses
 8080/8443 so the full suite (including `spec/tests/configuration.js`, which pins
 those ports) runs unrestricted.
 
+All ports are published on `127.0.0.1` only: test instances run with an empty
+admin password and guest access, so they must not be reachable from the network.
+
 ## Known limitations
 
 - `spec/tests/configuration.js` skips itself under `XST_TEST_SERVER` (it tests

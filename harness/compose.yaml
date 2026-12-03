@@ -10,8 +10,8 @@ services:
   exist:
     image: existdb/existdb:${EXIST_VERSION:-release}
     ports:
-      - "${HTTP_PORT:-0}:8080"
-      - "${HTTPS_PORT:-0}:8443"
+      - "127.0.0.1:${HTTP_PORT:-0}:8080"
+      - "127.0.0.1:${HTTPS_PORT:-0}:8443"
 
   # REST-disabled instance for the norest suite (npm run test:norest).
   # Start with: docker compose --profile norest ...
@@ -25,5 +25,5 @@ services:
     tmpfs:
       - /exist/autodeploy
     ports:
-      - "${NOREST_HTTP_PORT:-0}:8080"
-      - "${NOREST_HTTPS_PORT:-0}:8443"
+      - "127.0.0.1:${NOREST_HTTP_PORT:-0}:8080"
+      - "127.0.0.1:${NOREST_HTTPS_PORT:-0}:8443"
