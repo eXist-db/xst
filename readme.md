@@ -267,6 +267,8 @@ parameters with their default values and a description.
 | `EXISTDB_USER`  | `guest`                  | the user used to connect to the database and to execute queries with                       |
 | `EXISTDB_PASS`  | `guest`                  | the password to authenticate the user against the database                                 |
 | `EXISTDB_SERVER`| `https://localhost:8443` | the URL of the database instance to connect to (only http and https protocols are allowed) |
+| `EXISTDB_TIMEOUT` | _none_ (waits indefinitely) | milliseconds to wait for the server to respond, `0` waits indefinitely                 |
+| `EXISTDB_CONNECTIONS` | `16`                 | how many requests run at the same time at most, each over a connection of its own; `get` and `upload` use `--threads` instead |
 
 **Example**
 
