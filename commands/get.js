@@ -4,6 +4,7 @@ import { writeFile } from 'node:fs/promises'
 import { getXmlRpcClient } from '@existdb/node-exist'
 import Bottleneck from 'bottleneck'
 import { getGlobMatcher } from '../utility/glob.js'
+import { getServerVersion } from '../utility/server-version.js'
 
 /**
  * @typedef { import("@existdb/node-exist").NodeExist } NodeExist
@@ -380,8 +381,7 @@ export async function handler (argv) {
   const target = argv.target ? argv.target : '.'
 
   const db = getXmlRpcClient(argv.connectionOptions)
-  const version = await db.server.version()
-  argv.version = version
+  argv.version = await getServerVersion(db)
 
   return await downloadCollectionOrResource(db, source, target, { ...argv, matchesIncludeGlob, matchesExcludeGlob, matchesHtmlGlob })
 }
