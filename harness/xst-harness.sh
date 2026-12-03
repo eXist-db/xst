@@ -23,6 +23,11 @@
 # (asdf|fnm|mise|nvm|none) picks one. Without -n, test and norest run the node
 # the checkout selects; matrix and node use the node-version list of the
 # checkout's .github/workflows/test.yml.
+#
+# GitHub token: test, norest and matrix export GH_TOKEN from `gh auth token`
+# when neither GH_TOKEN nor GITHUB_TOKEN is set, so the github-release specs
+# use the authenticated API rate limit (xst sends it only to the GitHub API).
+# XST_HARNESS_GH_TOKEN=0 turns that off. The token is never printed.
 set -euo pipefail
 
 HARNESS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -259,13 +264,25 @@ check_suite_xst () { # $1=resolved node → fails unless the suite exercises thi
   return 2
 }
 
+GH_TOKEN_SOURCE="none"
+github_token () { # exports GH_TOKEN from the gh CLI unless a token is set; sets GH_TOKEN_SOURCE
+  if [ -n "${GH_TOKEN:-}" ]; then GH_TOKEN_SOURCE="GH_TOKEN"; return 0; fi
+  if [ -n "${GITHUB_TOKEN:-}" ]; then GH_TOKEN_SOURCE="GITHUB_TOKEN"; return 0; fi
+  if [ "${XST_HARNESS_GH_TOKEN:-1}" = 0 ]; then GH_TOKEN_SOURCE="none (XST_HARNESS_GH_TOKEN=0)"; return 0; fi
+  local t
+  if command -v gh >/dev/null 2>&1 && t="$(gh auth token 2>/dev/null)" && [ -n "$t" ]; then
+    export GH_TOKEN="$t"; GH_TOKEN_SOURCE="gh auth token"
+  fi
+}
+
 cmd_test () { # id version node
   local resolved; resolved="$(resolve_node "$3")"
   require_instance "$1" "$2" exist
   check_suite_xst "$resolved"
   ensure_deps "$resolved"
   eval "$(cmd_env "$1" "$2" | grep '^export' || true)"
-  echo "# node $(node_label "$3" "$(node_version "$resolved")") · eXist $2 · ${XST_TEST_SERVER:-https://localhost:8443}" >&2
+  github_token
+  echo "# node $(node_label "$3" "$(node_version "$resolved")") · eXist $2 · ${XST_TEST_SERVER:-https://localhost:8443} · GitHub token: $GH_TOKEN_SOURCE" >&2
   with_node "$resolved" npm test
 }
 
@@ -276,7 +293,8 @@ cmd_norest () { # id version node — norest suite targets the REST-disabled ins
   ensure_deps "$resolved"
   local p; p="$(project "$1" "$2")"
   local https; https="$(resolve_port "$p" exist-norest 8443)"
-  echo "# node $(node_label "$3" "$(node_version "$resolved")") · eXist $2 without REST · https://localhost:$https" >&2
+  github_token
+  echo "# node $(node_label "$3" "$(node_version "$resolved")") · eXist $2 without REST · https://localhost:$https · GitHub token: $GH_TOKEN_SOURCE" >&2
   XST_TEST_SERVER="https://localhost:$https" with_node "$resolved" npm run test:norest
 }
 
@@ -292,6 +310,8 @@ cmd_down () { # id version | --all
 
 cmd_matrix () { # $1=exist versions $2=node versions
   ensure_deps ""
+  github_token
+  echo "# GitHub token: $GH_TOKEN_SOURCE" >&2
   local results="" failed=0 ev nv p https http resolved version log
   for ev in $1; do
     p="$(project matrix "$ev")"

@@ -112,8 +112,19 @@ start.
 Every run starts with a header naming the Node that ran, e.g.
 
 ```
-# node 22.19.0 (asdf, requested 22) · eXist 6.4.1 · https://localhost:10291
+# node 22.19.0 (asdf, requested 22) · eXist 6.4.1 · https://localhost:10291 · GitHub token: gh auth token
 ```
+
+## GitHub token
+
+The github-release specs call the GitHub API. Unauthenticated, that allows 60
+requests an hour per IP, and a couple of suite runs exhaust it (failures read
+`403: API rate limit exceeded`). `test`, `norest` and `matrix` therefore export
+`GH_TOKEN` from `gh auth token` when neither `GH_TOKEN` nor `GITHUB_TOKEN` is
+set; the header names the source, never the value. xst sends the token only to
+the GitHub API, and the specs that check token handling strip it and use a mock
+server. `XST_HARNESS_GH_TOKEN=0` runs without a token. The spec for the private
+fixture repository stays opt-in via `XST_TEST_PRIVATE_REPO_TOKEN`.
 
 ## Multiple instances / git worktrees
 
