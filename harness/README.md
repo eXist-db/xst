@@ -90,8 +90,14 @@ spawn `xst` from `PATH`. With asdf that is a shim resolved per Node version, so
 every Node can point at a different xst — a published release, another
 checkout's `npm link`, a stale link, or nothing. `test`, `norest` and `matrix`
 refuse to run such a suite unless that xst is the checkout's own `cli.js`, and
-`node` shows what it resolves to. Fix it with `npm link` in the checkout under
-that Node, or a symlink `xst → <checkout>/cli.js` first on `PATH`.
+`node` shows what it resolves to. The lookup runs under `npm` in the checkout,
+like the suite: npm and the asdf node shim put Node's own `bin/` (with any
+globally installed xst) in front of `PATH`, so a symlink `xst → <checkout>/cli.js`
+first on `PATH` is not enough. Fix it with `npm link` in the checkout under that
+Node (this replaces that Node's global xst), or test from a checkout with the
+isolated suite. For a one-off run without touching the global install, bypass
+npm and the shim:
+`PATH=<dir with the symlink>:$PATH "$(asdf which node)" node_modules/tape/bin/tape 'spec/tests/**/*.js'`.
 
 Without `-n`, `test` and `norest` use the Node the checkout selects (with asdf:
 `.tool-versions`, else the global version). `matrix` and `node` default to the

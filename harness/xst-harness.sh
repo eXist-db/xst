@@ -223,9 +223,13 @@ suite_xst () { # $1=resolved node → nothing if the suite runs this checkout's 
   # Checkouts with the isolated suite (spec/test.js knows XST_TEST_BIN) run their
   # own cli.js. Older ones spawn whatever xst a PATH lookup finds under the
   # selected node; with asdf that is a shim resolved per node version.
+  # Look it up the way the suite does: under npm in the checkout. npm prepends
+  # node_modules/.bin dirs and the asdf node shim prepends node's own bin dir
+  # (which holds a globally installed xst), so a plain `command -v xst` can
+  # name an xst the suite never runs.
   if grep -q XST_TEST_BIN "$REPO_ROOT/spec/test.js" 2>/dev/null; then return 0; fi
   local bin
-  bin="$(with_node "$1" sh -c 'command -v xst' 2>/dev/null)" || bin=""
+  bin="$(cd "$REPO_ROOT" && with_node "$1" npm exec --offline -c 'command -v xst' 2>/dev/null)" || bin=""
   case "$bin" in
     */shims/xst)
       if [ "$NODE_MANAGER" = asdf ]; then bin="$(with_node "$1" asdf which xst 2>/dev/null)" || bin=""; fi ;;
@@ -250,7 +254,8 @@ check_suite_xst () { # $1=resolved node → fails unless the suite exercises thi
   local xst; xst="$(suite_xst "$1")"
   if [ -z "$xst" ] || [ "$xst" = "$REPO_ROOT/cli.js" ]; then return 0; fi
   echo "! this checkout's suite spawns xst from PATH; under node $(node_version "$1") that is $xst, not $REPO_ROOT/cli.js" >&2
-  echo "! fix: run npm link in $REPO_ROOT with that node, or put a symlink xst → $REPO_ROOT/cli.js first on PATH" >&2
+  echo "! fix: run npm link in $REPO_ROOT with that node (replaces its global xst), or test from a checkout with the isolated suite" >&2
+  echo "! (a symlink first on PATH does not help: npm and node shims put node's bin dir in front of it)" >&2
   return 2
 }
 
