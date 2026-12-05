@@ -248,3 +248,12 @@ test('with test collection', async (t) => {
 
   t.teardown(tearDown)
 })
+
+test('get rejects a --threads value that is not a whole number of at least 1', async function (t) {
+  for (const threads of ['0', '-1', '2.5']) {
+    const { stderr, stdout, code } = await run('xst', ['get', testCollection, '.', `--threads=${threads}`], asAdmin)
+    t.equal(stderr, 'Invalid value for option "threads"; must be a whole number of at least 1.\n', `--threads=${threads}`)
+    t.notOk(stdout, 'no output')
+    t.equal(code, 1, 'exit code 1')
+  }
+})

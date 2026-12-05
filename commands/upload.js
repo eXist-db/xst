@@ -327,15 +327,17 @@ export async function handler (argv) {
   if (typeof mintime !== 'number' || mintime < 0) {
     throw Error('Invalid value for option "mintime"; must be an integer equal or greater than zero.')
   }
-  if (typeof threads !== 'number' || threads <= 0) {
-    throw Error('Invalid value for option "threads"; must be an integer equal or greater than zero.')
+  if (!Number.isInteger(threads) || threads < 1) {
+    throw Error('Invalid value for option "threads"; must be a whole number of at least 1.')
   }
 
   if (!existsSync(source)) {
     throw Error(source + ' not found!')
   }
 
-  const db = getXmlRpcClient(argv.connectionOptions)
+  // --threads: as many requests at a time, each over a connection of its own (over HTTP/1.1 one
+  // connection serves one request at a time)
+  const db = getXmlRpcClient({ ...argv.connectionOptions, connections: threads })
 
   const accountInfo = await getUserInfo(db)
   const isAdmin = accountInfo.groups.includes('dba')

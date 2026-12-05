@@ -373,13 +373,15 @@ export async function handler (argv) {
   if (typeof mintime !== 'number' || mintime < 0) {
     throw Error('Invalid value for option "mintime"; must be an integer equal or greater than zero.')
   }
-  if (typeof threads !== 'number' || threads <= 0) {
-    throw Error('Invalid value for option "threads"; must be an integer equal or greater than zero.')
+  if (!Number.isInteger(threads) || threads < 1) {
+    throw Error('Invalid value for option "threads"; must be a whole number of at least 1.')
   }
 
   const target = argv.target ? argv.target : '.'
 
-  const db = getXmlRpcClient(argv.connectionOptions)
+  // --threads: as many requests at a time, each over a connection of its own (over HTTP/1.1 one
+  // connection serves one request at a time)
+  const db = getXmlRpcClient({ ...argv.connectionOptions, connections: threads })
   const version = await db.server.version()
   argv.version = version
 
