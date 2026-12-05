@@ -67,7 +67,10 @@ export async function runPipe (cmd1, args1, cmd2, args2, options = cleanEnv) {
 
 // guard test execution against environment variables in development setups
 // (EXISTDB_TIMEOUT and EXISTDB_CONNECTIONS change how node-exist 8.1 talks to the server)
-const { EXISTDB_PASS, EXISTDB_USER, EXISTDB_SERVER, EXISTDB_TIMEOUT, EXISTDB_CONNECTIONS, ...filteredEnv } = process.env
+const guardedVariables = ['EXISTDB_PASS', 'EXISTDB_USER', 'EXISTDB_SERVER', 'EXISTDB_TIMEOUT', 'EXISTDB_CONNECTIONS']
+const filteredEnv = Object.fromEntries(
+  Object.entries(process.env).filter(([name]) => !guardedVariables.includes(name))
+)
 export const cleanEnv = {
   env: filteredEnv
 }
